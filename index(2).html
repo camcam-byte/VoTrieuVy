@@ -1,1245 +1,925 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chuyến Đi Bất Ổn Cùng Tèo 🎄🛵</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Tone.js for cute synthesized sound effects (no external audio URLs) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
-  <!-- Google Fonts: Quicksand & Nunito -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chuyến Đi Bất Ổn Cùng Tèo 🎄</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --font-main: 'Quicksand', 'Nunito', sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
     body {
-      font-family: var(--font-main);
-      margin: 0;
-      padding: 0;
+      font-family: 'Quicksand', sans-serif;
+      background: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
       overflow-x: hidden;
-      background: #1a1b2e;
-      color: #fff;
-      user-select: none;
+      color: #333;
     }
 
-    /* Sky gradients */
-    .sky-day {
-      background: linear-gradient(180deg, #ff9a9e 0%, #fad0c4 38%, #ffd1a9 70%, #a1c4fd 100%);
-    }
-    .sky-sunset {
-      background: linear-gradient(180deg, #2c3e50 0%, #6c5ce7 35%, #fd79a8 72%, #ffeaa7 100%);
-    }
-    .sky-night {
-      background: linear-gradient(180deg, #0b1026 0%, #162447 45%, #1f4068 80%, #2c3e50 100%);
-    }
-
-    .scene-stage {
-      transition: background 1.2s ease-in-out;
-      position: relative;
+    /* KHUNG TRUYỆN CHÍNH */
+    #app-container {
+      width: 100%;
+      max-width: 900px;
+      margin: 10px auto;
+      border-radius: 20px;
       overflow: hidden;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+      background: #fff;
+      position: relative;
     }
 
-    /* Cute Animations */
-    @keyframes wheelSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .wheel-spin {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: wheelSpin 0.45s linear infinite;
-    }
-    .wheel-spin-fast {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: wheelSpin 0.16s linear infinite;
-    }
-
-    @keyframes bikeIdle {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-2.5px); }
-    }
-    .bike-idle {
-      animation: bikeIdle 0.35s ease-in-out infinite;
-    }
-
-    @keyframes bikeBounce {
-      0% { transform: translateY(0px) rotate(0deg); }
-      25% { transform: translateY(-75px) rotate(-14deg); }
-      55% { transform: translateY(-95px) rotate(10deg); }
-      80% { transform: translateY(4px) rotate(-4deg); }
-      100% { transform: translateY(0px) rotate(0deg); }
-    }
-    .bike-bounce {
-      animation: bikeBounce 1.1s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
-    }
-
-    @keyframes smokePuff {
-      0% { transform: translate(0, 0) scale(0.5); opacity: 0.9; }
-      100% { transform: translate(-55px, -25px) scale(2.2); opacity: 0; }
-    }
-    .smoke-puff {
-      animation: smokePuff 0.9s ease-out infinite;
-    }
-
-    @keyframes scrollRoad {
-      from { background-position: 0 0; }
-      to { background-position: -160px 0; }
-    }
-    .road-moving {
-      animation: scrollRoad 0.7s linear infinite;
-    }
-    .road-fast {
-      animation: scrollRoad 0.28s linear infinite;
-    }
-
-    @keyframes scrollBg {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
-    }
-    .bg-moving {
-      animation: scrollBg 9s linear infinite;
-    }
-    .bg-fast {
-      animation: scrollBg 3.2s linear infinite;
-    }
-
-    @keyframes tearFall {
-      0% { transform: translateY(0) scale(1); opacity: 1; }
-      100% { transform: translateY(22px) scale(0.6); opacity: 0; }
-    }
-    .tear-drop {
-      animation: tearFall 0.55s ease-in infinite;
-    }
-
-    @keyframes twinkle {
-      0%, 100% { opacity: 0.45; transform: scale(0.85); }
-      50% { opacity: 1; transform: scale(1.25); }
-    }
-    .star-twinkle {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: twinkle 2.2s ease-in-out infinite;
-      cursor: pointer;
-    }
-
-    @keyframes chickenRun {
-      0%, 100% { transform: translateY(0) rotate(-4deg); }
-      50% { transform: translateY(-12px) rotate(6deg); }
-    }
-    .chicken-run {
-      animation: chickenRun 0.22s ease-in-out infinite;
-    }
-
-    @keyframes paperFloat {
-      0% { transform: translate(0, 0) rotate(0deg); }
-      50% { transform: translate(-20px, -28px) rotate(18deg); }
-      100% { transform: translate(15px, -10px) rotate(-14deg); }
-    }
-    .paper-float {
-      animation: paperFloat 2.4s ease-in-out infinite alternate;
-      cursor: pointer;
-      transition: transform 0.35s ease, opacity 0.35s ease;
-    }
-
-    @keyframes helmetFly {
-      0% { transform: translate(0, 0) rotate(0deg); }
-      50% { transform: translate(-35px, -55px) rotate(-180deg); }
-      100% { transform: translate(-80px, 12px) rotate(-360deg); }
-    }
-    .helmet-fly {
-      animation: helmetFly 1.4s ease-out forwards;
-    }
-
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-    }
-    .float-slow {
-      animation: floatSlow 2.6s ease-in-out infinite;
-    }
-
-    @keyframes giftPulse {
-      0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 8px rgba(255, 105, 180, 0.7)); }
-      50% { transform: scale(1.08) rotate(2deg); filter: drop-shadow(0 0 22px rgba(255, 215, 0, 0.95)); }
-    }
-    .gift-pulse {
-      animation: giftPulse 1.5s ease-in-out infinite;
-      cursor: pointer;
-    }
-
-    @keyframes snowFall {
-      0% { transform: translateY(-10px) translateX(0px); opacity: 0.9; }
-      50% { transform: translateY(50vh) translateX(18px); }
-      100% { transform: translateY(105vh) translateX(-12px); opacity: 0.3; }
-    }
-    .snowflake {
+    /* THANH CÔNG CỤ MÔI TRƯỜNG GÓC TRÊN */
+    .top-bar {
       position: absolute;
-      top: -15px;
-      color: white;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 50;
       pointer-events: none;
-      animation-name: snowFall;
-      animation-timing-function: linear;
-      animation-iteration-count: infinite;
-      z-index: 25;
+    }
+    .top-bar > * { pointer-events: auto; }
+    .badge {
+      background: rgba(255,255,255,0.88);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 14px;
+      color: #d63384;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+    .env-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .env-btn {
+      background: rgba(255,255,255,0.9);
+      border: 2px solid #ff85a2;
+      color: #333;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+    .env-btn:hover { transform: scale(1.06); background: #ffe3ec; }
+    .env-btn.active { background: #ff85a2; color: #fff; }
+
+    /* SÂN KHẤU HOẠT HÌNH */
+    #stage {
+      position: relative;
+      width: 100%;
+      height: 450px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 70%, #d4edda 100%);
+      transition: background 1s ease;
+    }
+    #stage.night {
+      background: linear-gradient(180deg, #0b132b 0%, #1c2541 65%, #2b3a55 100%);
+    }
+    #stage.sunset {
+      background: linear-gradient(180deg, #ff9a9e 0%, #fecfef 60%, #a18cd1 100%);
     }
 
-    @keyframes shootingStar {
-      0% { transform: translate(0, 0) rotate(-35deg) scaleX(0.3); opacity: 1; }
-      100% { transform: translate(-320px, 210px) rotate(-35deg) scaleX(1.6); opacity: 0; }
+    /* MẶT TRỜI / MẶT TRĂNG & SAO */
+    .sun-moon {
+      position: absolute;
+      top: 55px;
+      right: 70px;
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      background: #FFD700;
+      box-shadow: 0 0 35px #FFD700;
+      transition: all 1s ease;
     }
+    #stage.night .sun-moon {
+      background: #f4f1de;
+      box-shadow: 0 0 25px #fff;
+    }
+
+    .stars-layer { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1s; }
+    #stage.night .stars-layer { opacity: 1; }
+    .star {
+      position: absolute;
+      font-size: 22px;
+      cursor: pointer;
+      pointer-events: auto;
+      animation: twinkle 1.8s infinite alternate;
+    }
+    @keyframes twinkle { from { transform: scale(0.8); opacity: 0.7; } to { transform: scale(1.2); opacity: 1; } }
+
     .shooting-star {
       position: absolute;
-      width: 110px;
-      height: 3px;
-      background: linear-gradient(90deg, rgba(255,255,255,1), rgba(255,230,120,0));
-      border-radius: 999px;
+      font-size: 24px;
+      animation: shoot 1.2s linear forwards;
       pointer-events: none;
-      z-index: 22;
-      animation: shootingStar 0.9s ease-out forwards;
+      z-index: 40;
+    }
+    @keyframes shoot {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(-250px, 180px) scale(0.3); opacity: 0; }
     }
 
-    @keyframes lightBlink {
-      0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px currentColor); }
-      50% { opacity: 0.35; filter: none; }
-    }
-    .tree-light-on {
-      animation: lightBlink 1.1s ease-in-out infinite;
-    }
-
-    @keyframes confettiFall {
-      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(420px) rotate(720deg); opacity: 0; }
-    }
-    .confetti-piece {
+    /* TUYẾT RƠI */
+    .snow {
       position: absolute;
-      width: 10px;
-      height: 10px;
-      border-radius: 2px;
-      animation: confettiFall 2.6s ease-out forwards;
+      top: -20px;
+      color: #fff;
+      font-size: 16px;
       pointer-events: none;
+      animation: fall linear infinite;
+      z-index: 35;
+    }
+    @keyframes fall { to { transform: translateY(480px) rotate(360deg); } }
+
+    /* ĐƯỜNG PHỐ & CẢNH VẬT */
+    .road {
+      position: absolute;
+      bottom: 0;
+      width: 200%;
+      height: 110px;
+      background: #555;
+      border-top: 8px solid #888;
+    }
+    .road-lines {
+      position: absolute;
+      top: 48px;
+      width: 100%;
+      height: 8px;
+      background: repeating-linear-gradient(90deg, #fff 0, #fff 45px, transparent 45px, transparent 90px);
+    }
+    .road.moving .road-lines {
+      animation: moveRoad 0.9s linear infinite;
+    }
+    .road.fast .road-lines {
+      animation: moveRoad 0.3s linear infinite;
+    }
+    @keyframes moveRoad { from { transform: translateX(0); } to { transform: translateX(-90px); } }
+
+    /* NHÀ GỖ & CÂY THÔNG & NGƯỜI TUYẾT */
+    .christmas-bg {
+      position: absolute;
+      bottom: 110px;
+      width: 100%;
+      height: 220px;
+      display: none;
+      justify-content: space-around;
+      align-items: flex-end;
+      padding: 0 30px;
+      z-index: 5;
+    }
+    .christmas-bg.show { display: flex; }
+    .tree {
+      font-size: 130px;
+      position: relative;
+      filter: drop-shadow(0 0 5px transparent);
+      transition: filter 0.5s;
+    }
+    .tree.lit {
+      filter: drop-shadow(0 0 25px #ffd700) brightness(1.2);
+      animation: treeGlow 1.5s infinite alternate;
+    }
+    @keyframes treeGlow { from { filter: drop-shadow(0 0 15px #ff6b6b); } to { filter: drop-shadow(0 0 30px #ffd700); } }
+    .house { font-size: 115px; }
+    .snowman { font-size: 75px; }
+
+    /* NHÂN VẬT & XE CUB ĐỎ */
+    #actors {
+      position: absolute;
+      bottom: 65px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: flex-end;
+      transition: all 0.5s ease;
+    }
+    #actors.bounce { animation: bikeBounce 0.35s infinite alternate; }
+    #actors.bump { animation: pothole 0.7s ease; }
+    @keyframes bikeBounce { from { transform: translateX(-50%) translateY(0); } to { transform: translateX(-50%) translateY(-5px); } }
+    @keyframes pothole {
+      0% { transform: translateX(-50%) translateY(0); }
+      30% { transform: translateX(-50%) translateY(-75px) rotate(-12deg); }
+      60% { transform: translateX(-50%) translateY(10px) rotate(6deg); }
+      100% { transform: translateX(-50%) translateY(0); }
+    }
+
+    /* HỘP THOẠI NHÂN VẬT TRÊN ĐẦU */
+    .bubble {
+      position: absolute;
+      top: -58px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      padding: 6px 14px;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      border: 2px solid #ff85a2;
+      display: none;
+    }
+    .bubble.show { display: block; animation: popIn 0.3s ease; }
+    @keyframes popIn { from { transform: translateX(-50%) scale(0); } to { transform: translateX(-50%) scale(1); } }
+
+    /* SVG XE CUB & NHÂN VẬT */
+    .cub-wrap { cursor: pointer; position: relative; }
+    .headlight {
+      position: absolute;
+      right: -135px;
+      top: 52px;
+      width: 140px;
+      height: 60px;
+      background: linear-gradient(90deg, rgba(255, 243, 176, 0.75), transparent);
+      clip-path: polygon(0 30%, 100% 0, 100% 100%, 0 70%);
+      display: none;
+      pointer-events: none;
+    }
+    #stage.night .headlight { display: block; }
+
+    /* KHÓI XE */
+    .smoke {
+      position: absolute;
+      left: -25px;
+      bottom: 20px;
+      font-size: 20px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .smoke.puff { animation: smokePuff 0.8s infinite; }
+    @keyframes smokePuff {
+      0% { transform: translate(0, 0) scale(0.5); opacity: 0.9; }
+      100% { transform: translate(-45px, -25px) scale(1.6); opacity: 0; }
+    }
+
+    /* ĐÀN GÀ DÍ */
+    #chickens {
+      position: absolute;
+      bottom: 75px;
+      left: 15%;
+      font-size: 42px;
+      display: none;
+      z-index: 25;
+      animation: chase 0.35s infinite alternate;
+    }
+    #chickens.show { display: flex; gap: 5px; }
+    @keyframes chase { from { transform: translateY(0) scaleX(-1); } to { transform: translateY(-10px) scaleX(-1); } }
+
+    /* BÀI TẬP BAY */
+    .homework {
+      position: absolute;
+      background: #fff;
+      border: 2px solid #333;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 4px;
+      cursor: pointer;
+      z-index: 30;
+      box-shadow: 2px 3px 6px rgba(0,0,0,0.2);
+      transition: transform 0.4s, opacity 0.4s;
+    }
+    .homework:hover { transform: scale(1.2) rotate(15deg); background: #fff3cd; }
+
+    /* NÓN BẢO HIỂM BAY */
+    #flying-helmet {
+      position: absolute;
+      top: 120px;
+      right: 220px;
+      font-size: 42px;
+      cursor: pointer;
+      display: none;
+      z-index: 38;
+      animation: floatHelmet 1.4s infinite alternate ease-in-out;
+    }
+    @keyframes floatHelmet { from { transform: translateY(0) rotate(-15deg); } to { transform: translateY(-20px) rotate(15deg); } }
+
+    /* HỘP QUÀ BÍ MẬT */
+    #gift-box {
+      position: absolute;
+      bottom: 115px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 85px;
+      cursor: pointer;
+      display: none;
+      z-index: 40;
+      filter: drop-shadow(0 0 18px #ff85a2);
+      animation: giftShake 1.2s infinite;
+    }
+    @keyframes giftShake {
+      0%, 100% { transform: translateX(-50%) rotate(0deg); }
+      25% { transform: translateX(-50%) rotate(-8deg) scale(1.08); }
+      75% { transform: translateX(-50%) rotate(8deg) scale(1.08); }
+    }
+
+    /* THÔNG BÁO NGẮN */
+    #toast {
+      position: absolute;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.78);
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
       z-index: 60;
     }
 
-    /* Glassy storybook buttons */
-    .btn-cute {
-      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.22);
+    /* KHUNG KỂ CHUYỆN & ĐIỀU HƯỚNG */
+    .story-panel {
+      padding: 20px 24px;
+      background: #fff5f8;
+      border-top: 3px solid #ffc2d4;
     }
-    .btn-cute:hover {
-      transform: translateY(-2px) scale(1.03);
-      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.22);
+    .scene-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #c9184a;
+      margin-bottom: 6px;
     }
-    .btn-cute:active {
-      transform: translateY(2px) scale(0.97);
-      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22);
+    .scene-text {
+      font-size: 16px;
+      line-height: 1.5;
+      color: #444;
+      min-height: 50px;
     }
+    .controls {
+      margin-top: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 25px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 12px rgba(0,0,0,0.15); }
+    .btn-primary { background: #ff4d6d; color: #fff; }
+    .btn-secondary { background: #e9ecef; color: #333; }
+    .btn-action { background: #ffb703; color: #333; display: none; }
 
-    .sticky-note {
-      background: linear-gradient(135deg, #fff6b3 0%, #ffeaa7 100%);
-      color: #4a3728;
-      box-shadow: 2px 4px 10px rgba(0,0,0,0.2);
-      transform: rotate(-1.5deg);
-      transition: transform 0.2s ease;
+    /* HỘP THƯ CỦA TÈO GỬI TRÚC */
+    #guestbook {
+      padding: 20px 24px;
+      background: #fff;
+      border-top: 2px dashed #ff85a2;
     }
-    .sticky-note:nth-child(even) {
-      background: linear-gradient(135deg, #ffd6e7 0%, #ffb8d9 100%);
-      transform: rotate(1.5deg);
+    #guestbook h3 { color: #d63384; margin-bottom: 10px; font-size: 18px; }
+    .msg-form { display: flex; gap: 10px; margin-bottom: 14px; }
+    .msg-form input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 2px solid #ffc2d4;
+      border-radius: 15px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
     }
-    .sticky-note:hover {
-      transform: scale(1.04) rotate(0deg);
+    .msg-form input:focus { border-color: #ff4d6d; }
+    .notes-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
     }
+    .note {
+      background: #fff3b0;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      box-shadow: 2px 3px 6px rgba(0,0,0,0.1);
+      max-width: 260px;
+      border-left: 4px solid #ff4d6d;
+    }
+    .note small { display: block; color: #666; font-size: 11px; margin-top: 4px; }
 
-    .speech-bubble {
-      animation: floatSlow 2.2s ease-in-out infinite;
+    /* MODAL LỜI CHÚC GIÁNG SINH */
+    #modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
     }
+    #modal.show { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 28px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      border: 4px solid #ff85a2;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+      animation: popIn 0.4s ease;
+    }
+    .modal-card h2 { color: #d63384; margin-bottom: 12px; }
+    .modal-card p { font-size: 16px; line-height: 1.6; color: #444; margin-bottom: 18px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-start py-3 px-2 sm:px-4 bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900">
+<body>
 
-  <!-- Main Container -->
-  <div class="w-full max-w-4xl flex flex-col gap-3">
+  <div id="app-container">
+    <!-- THANH CÔNG CỤ -->
+    <div class="top-bar">
+      <div class="badge" id="scene-counter">Cảnh 1 / 15</div>
+      <div class="env-btns">
+        <button class="env-btn" onclick="toggleSky()">🌗 Sáng / Tối</button>
+        <button class="env-btn" onclick="toggleSnow()">❄️ Tuyết rơi</button>
+        <button class="env-btn" onclick="toggleTreeLight()">🎄 Đèn cây thông</button>
+      </div>
+    </div>
 
-    <!-- Top Global Interactive Toolbar -->
-    <header class="w-full bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl p-2.5 sm:px-4 flex flex-wrap items-center justify-between gap-2 shadow-lg">
-      <div class="flex items-center gap-2">
-        <span class="text-2xl">🎄</span>
-        <div>
-          <h1 class="text-sm sm:text-base font-extrabold text-pink-200 leading-tight">Chuyến Đi Bất Ổn Cùng Tèo</h1>
-          <p class="text-[11px] text-white/80 font-semibold">Món quà Giáng sinh của Trúc tặng bà 💖</p>
-        </div>
+    <!-- SÂN KHẤU -->
+    <div id="stage">
+      <div id="toast"></div>
+      <div class="sun-moon"></div>
+      <div class="stars-layer" id="stars-layer"></div>
+      <div id="snow-layer"></div>
+
+      <!-- CẢNH GIÁNG SINH -->
+      <div class="christmas-bg" id="xmas-bg">
+        <div class="house">🏠</div>
+        <div class="snowman">⛄</div>
+        <div class="tree" id="xmas-tree">🎄</div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        <button id="btnToggleSky" class="btn-cute bg-indigo-500/90 hover:bg-indigo-400 text-white text-xs font-bold px-3 py-1.5 rounded-xl border border-white/30 flex items-center gap-1">
-          <span id="skyIcon">🌙</span> <span id="skyText">Sáng / Tối</span>
-        </button>
-        <button id="btnToggleTree" class="btn-cute bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl border border-white/30 flex items-center gap-1">
-          <span>✨</span> <span id="treeText">Thắp sáng cây thông</span>
-        </button>
-        <button id="btnToggleSnow" class="btn-cute bg-sky-500/90 hover:bg-sky-400 text-white text-xs font-bold px-3 py-1.5 rounded-xl border border-white/30 flex items-center gap-1">
-          <span>❄️</span> <span id="snowText">Tuyết: Nhẹ</span>
-        </button>
-      </div>
-    </header>
+      <!-- ĐÀN GÀ DÍ -->
+      <div id="chickens">🐔🐔🐓</div>
 
-    <!-- Main Cartoon Stage -->
-    <main class="relative w-full rounded-3xl overflow-hidden border-4 border-white/30 shadow-2xl">
-      <div id="sceneStage" class="scene-stage sky-day w-full h-[360px] sm:h-[430px] relative select-none">
+      <!-- NÓN BẢO HIỂM BAY -->
+      <div id="flying-helmet" title="Nhấn để đội lại nón cho Tèo!" onclick="catchHelmet()">🪖</div>
 
-        <!-- Twinkling Stars Container (clickable) -->
-        <div id="starsLayer" class="absolute inset-0 z-10 pointer-events-auto"></div>
+      <!-- HỘP QUÀ BÍ MẬT -->
+      <div id="gift-box" title="Nhấn mở quà nè Tèo!" onclick="openGift()">🎁</div>
 
-        <!-- Shooting stars & Compliment bubble layer -->
-        <div id="effectsLayer" class="absolute inset-0 z-30 pointer-events-none"></div>
+      <!-- BỘ ĐÔI TRÚC & TÈO TRÊN XE CUB ĐỎ -->
+      <div id="actors">
+        <div class="bubble" id="bubble"></div>
+        <div class="cub-wrap" onclick="honk()" title="Nhấn vào xe để bóp còi!">
+          <div class="smoke" id="smoke">💨</div>
+          <div class="headlight"></div>
+          <svg width="240" height="175" viewBox="0 0 240 175">
+            <!-- BÁNH XE -->
+            <circle cx="55" cy="142" r="24" fill="#222" stroke="#555" stroke-width="5"/>
+            <circle cx="55" cy="142" r="9" fill="#ddd"/>
+            <circle cx="185" cy="142" r="24" fill="#222" stroke="#555" stroke-width="5"/>
+            <circle cx="185" cy="142" r="9" fill="#ddd"/>
 
-        <!-- Snowfall Container -->
-        <div id="snowLayer" class="absolute inset-0 z-25 pointer-events-none overflow-hidden"></div>
+            <!-- THÂN XE CUB ĐỎ 50CC -->
+            <path d="M40 125 Q85 95 140 112 L175 112 L185 135 L155 135 L125 128 L55 132 Z" fill="#e63946"/>
+            <path d="M165 112 L152 65 L168 65 L182 115 Z" fill="#e63946"/> <!-- Đầu xe -->
+            <rect x="65" y="100" width="52" height="14" rx="6" fill="#222"/> <!-- Yên xe -->
+            <circle cx="176" cy="70" r="8" fill="#ffe66d"/> <!-- Đèn pha -->
+            <rect x="148" y="55" width="14" height="6" rx="3" fill="#333"/> <!-- Ghi đông -->
 
-        <!-- Floating Star Wish Toast -->
-        <div id="starToast" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-40 bg-white/95 text-pink-600 font-bold text-xs sm:text-sm px-4 py-2 rounded-2xl shadow-xl border-2 border-pink-300 text-center max-w-[85%]">
-        </div>
+            <!-- TRÚC (NGỒI SAU - TÓC ĐEN THẢ, ĐEO KÍNH, ÁO HỒNG, NÓN HỒNG) -->
+            <g id="truc">
+              <!-- Tóc dài thả -->
+              <path d="M68 48 Q56 75 62 105 L95 105 Q100 75 88 48 Z" fill="#1a1a1a"/>
+              <!-- Áo khoác hồng -->
+              <rect x="66" y="74" width="32" height="32" rx="10" fill="#ff85a2"/>
+              <!-- Khuôn mặt tròn -->
+              <circle cx="82" cy="56" r="16" fill="#ffe0bd"/>
+              <!-- Mắt & Kính -->
+              <circle cx="76" cy="56" r="2.2" fill="#222"/>
+              <circle cx="88" cy="56" r="2.2" fill="#222"/>
+              <rect x="70" y="51" width="12" height="9" rx="3" fill="none" stroke="#333" stroke-width="1.8"/>
+              <rect x="83" y="51" width="12" height="9" rx="3" fill="none" stroke="#333" stroke-width="1.8"/>
+              <line x1="82" y1="55" x2="83" y2="55" stroke="#333" stroke-width="1.8"/>
+              <!-- Má hồng & Miệng -->
+              <circle cx="73" cy="62" r="2.5" fill="#ffb3c1"/>
+              <circle cx="91" cy="62" r="2.5" fill="#ffb3c1"/>
+              <path id="truc-mouth" d="M78 64 Q82 68 86 64" fill="none" stroke="#333" stroke-width="1.8" stroke-linecap="round"/>
+              <!-- Nón bảo hiểm hồng -->
+              <path d="M63 50 A19 18 0 0 1 101 50 Z" fill="#ff4d6d"/>
+              <rect x="62" y="48" width="40" height="5" rx="2" fill="#fff"/>
+            </g>
 
-        <!-- Sun / Moon -->
-        <div id="celestialBody" class="absolute top-6 right-8 sm:right-14 z-5 transition-all duration-1000">
-          <!-- Sun SVG -->
-          <svg id="sunSvg" width="64" height="64" viewBox="0 0 64 64">
-            <circle cx="32" cy="32" r="18" fill="#FFD166" />
-            <circle cx="32" cy="32" r="24" fill="#FFD166" opacity="0.3" />
-          </svg>
-          <!-- Moon SVG (hidden in day) -->
-          <svg id="moonSvg" class="hidden" width="64" height="64" viewBox="0 0 64 64">
-            <path d="M40 12 A20 20 0 1 0 52 44 A16 16 0 1 1 40 12 Z" fill="#FFF3B0" />
-            <circle cx="34" cy="30" r="22" fill="#FFF3B0" opacity="0.18" />
-          </svg>
-        </div>
+            <!-- TÈO (LÁI XE - CÓ TÓC ĐEN, ÁO TỐI MÀU, NÓN ĐEN, BIỂU CẢM CƯỜI / KHÓC NHÈ) -->
+            <g id="teo">
+              <!-- Áo tối màu -->
+              <rect x="112" y="72" width="32" height="34" rx="10" fill="#2b2d42"/>
+              <!-- Tay cầm lái -->
+              <line x1="138" y1="80" x2="152" y2="62" stroke="#2b2d42" stroke-width="7" stroke-linecap="round"/>
+              <!-- Khuôn mặt -->
+              <circle cx="128" cy="54" r="16" fill="#ffe0bd"/>
 
-        <!-- Parallax Trees & Buildings Background (for moving scenes) -->
-        <div id="scrollingScenery" class="absolute bottom-20 left-0 w-[200%] h-36 flex items-end opacity-90 z-10 pointer-events-none">
-          <div class="w-1/2 flex justify-around items-end">
-            <svg width="60" height="90" viewBox="0 0 60 90"><rect x="26" y="65" width="8" height="25" fill="#6D4C41"/><circle cx="30" cy="48" r="22" fill="#43A047"/><circle cx="20" cy="54" r="14" fill="#66BB6A"/><circle cx="40" cy="54" r="14" fill="#2E7D32"/></svg>
-            <svg width="48" height="70" viewBox="0 0 60 90"><rect x="26" y="65" width="8" height="25" fill="#5D4037"/><polygon points="30,10 10,65 50,65" fill="#2E7D32"/></svg>
-            <svg width="70" height="95" viewBox="0 0 70 95"><rect x="10" y="35" width="50" height="60" rx="4" fill="#FFCCBC"/><polygon points="5,38 35,8 65,38" fill="#D84315"/><rect x="26" y="65" width="18" height="30" fill="#8D6E63"/><rect x="16" y="45" width="10" height="10" fill="#FFF59D"/><rect x="44" y="45" width="10" height="10" fill="#FFF59D"/></svg>
-            <svg width="56" height="80" viewBox="0 0 60 90"><rect x="26" y="65" width="8" height="25" fill="#6D4C41"/><circle cx="30" cy="48" r="22" fill="#388E3C"/></svg>
-          </div>
-          <div class="w-1/2 flex justify-around items-end">
-            <svg width="60" height="90" viewBox="0 0 60 90"><rect x="26" y="65" width="8" height="25" fill="#6D4C41"/><circle cx="30" cy="48" r="22" fill="#43A047"/><circle cx="20" cy="54" r="14" fill="#66BB6A"/><circle cx="40" cy="54" r="14" fill="#2E7D32"/></svg>
-            <svg width="48" height="70" viewBox="0 0 60 90"><rect x="26" y="65" width="8" height="25" fill="#5D4037"/><polygon points="30,10 10,65 50,65" fill="#2E7D32"/></svg>
-            <svg width="70" height="95" viewBox="0 0 70 95"><rect x="10" y="35" width="50" height="60" rx="4" fill="#FFE0B2"/><polygon points="5,38 35,8 65,38" fill="#C62828"/><rect x="26" y="65" width="18" height="30" fill="#6D4C41"/><rect x="16" y="45" width="10" height="10" fill="#FFF59D"/></svg>
-            <svg width="56" height="80" viewBox="0 0 60 90"><rect x="26" y="65" width="8" height="25" fill="#6D4C41"/><circle cx="30" cy="48" r="22" fill="#388E3C"/></svg>
-          </div>
-        </div>
+              <!-- TÓC CỦA TÈO (Nằm dưới nón bảo hiểm) -->
+              <g id="teo-hair">
+                <!-- Phần tóc nền ôm đầu -->
+                <path d="M111 52 Q110 34 128 34 Q146 34 145 52 Q142 44 136 46 Q128 40 120 46 Q114 44 111 52 Z" fill="#1b1b1e"/>
+                <!-- Tóc mái lưa thưa -->
+                <path d="M116 44 Q120 51 124 45 Q128 52 133 45 Q137 50 140 44" fill="#1b1b1e"/>
+                <!-- Tóc mai hai bên -->
+                <path d="M111 49 L113 58 L116 51 Z" fill="#1b1b1e"/>
+                <path d="M145 49 L143 58 L140 51 Z" fill="#1b1b1e"/>
+                <!-- Chỏm tóc vểnh dễ thương ở đỉnh đầu (hiện rõ khi bay nón!) -->
+                <path d="M126 35 Q124 27 132 30 Q136 26 135 35" fill="none" stroke="#1b1b1e" stroke-width="3" stroke-linecap="round"/>
+              </g>
 
-        <!-- Christmas Street Props (Scenes 7-15) -->
-        <div id="christmasVillage" class="hidden absolute bottom-[72px] inset-x-0 flex items-end justify-between px-4 sm:px-10 z-10 pointer-events-none">
-          <!-- Cozy Wooden House -->
-          <svg class="w-28 sm:w-36 h-auto" viewBox="0 0 140 120">
-            <rect x="20" y="50" width="100" height="70" rx="6" fill="#8D5524" stroke="#5C3317" stroke-width="3"/>
-            <polygon points="10,55 70,12 130,55" fill="#C0392B" stroke="#78281F" stroke-width="3"/>
-            <!-- Snow on roof -->
-            <path d="M10 55 Q40 42 70 50 Q100 40 130 55 L118 46 L70 12 L22 46 Z" fill="#FFFFFF"/>
-            <!-- Door -->
-            <rect x="58" y="80" width="24" height="40" rx="4" fill="#5C3317"/>
-            <circle cx="76" cy="100" r="2.5" fill="#FFD166"/>
-            <!-- Glowing windows -->
-            <rect x="30" y="68" width="18" height="18" rx="3" fill="#FFE082" stroke="#5C3317" stroke-width="2"/>
-            <rect x="92" y="68" width="18" height="18" rx="3" fill="#FFE082" stroke="#5C3317" stroke-width="2"/>
-            <!-- Chimney -->
-            <rect x="94" y="18" width="14" height="22" fill="#7B241C"/>
-          </svg>
+              <!-- Mắt -->
+              <g id="teo-eyes">
+                <circle cx="123" cy="54" r="2.3" fill="#222"/>
+                <circle cx="134" cy="54" r="2.3" fill="#222"/>
+              </g>
+              <!-- Nước mắt hoạt hình -->
+              <g id="teo-tears" style="display:none;">
+                <rect x="119" y="57" width="6" height="22" rx="3" fill="#4cc9f0"/>
+                <rect x="131" y="57" width="6" height="22" rx="3" fill="#4cc9f0"/>
+              </g>
+              <!-- Miệng -->
+              <path id="teo-mouth" d="M123 63 Q128 68 134 63" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"/>
 
-          <!-- Cute Snowman -->
-          <svg class="w-16 sm:w-20 h-auto -mb-1" viewBox="0 0 80 100">
-            <circle cx="40" cy="74" r="22" fill="#FFFFFF" stroke="#E0F7FA" stroke-width="2"/>
-            <circle cx="40" cy="42" r="15" fill="#FFFFFF" stroke="#E0F7FA" stroke-width="2"/>
-            <!-- Scarf -->
-            <path d="M27 52 Q40 58 53 52" stroke="#E74C3C" stroke-width="6" stroke-linecap="round" fill="none"/>
-            <rect x="44" y="52" width="6" height="16" rx="2" fill="#E74C3C"/>
-            <!-- Face -->
-            <circle cx="35" cy="39" r="2" fill="#2C3E50"/>
-            <circle cx="45" cy="39" r="2" fill="#2C3E50"/>
-            <polygon points="40,42 52,45 40,47" fill="#FF7043"/>
-            <!-- Hat -->
-            <rect x="27" y="27" width="26" height="4" rx="2" fill="#2C3E50"/>
-            <rect x="32" y="14" width="16" height="14" rx="2" fill="#2C3E50"/>
-            <!-- Buttons -->
-            <circle cx="40" cy="68" r="2.2" fill="#2C3E50"/>
-            <circle cx="40" cy="78" r="2.2" fill="#2C3E50"/>
-          </svg>
-
-          <!-- Giant Christmas Tree -->
-          <svg id="christmasTreeSvg" class="w-32 sm:w-44 h-auto -mb-2" viewBox="0 0 160 190">
-            <rect x="68" y="155" width="24" height="35" fill="#6D4C41"/>
-            <polygon points="80,25 22,100 138,100" fill="#1E8449"/>
-            <polygon points="80,55 14,135 146,135" fill="#239B56"/>
-            <polygon points="80,88 8,162 152,162" fill="#1D8348"/>
-            <!-- Star on top -->
-            <polygon points="80,6 85,20 100,20 88,28 92,42 80,33 68,42 72,28 60,20 75,20" fill="#FFD166" stroke="#F39C12" stroke-width="1.5"/>
-            <!-- Lights -->
-            <g id="treeLightsGroup">
-              <circle class="tree-light" cx="62" cy="76" r="5" fill="#FF5252"/>
-              <circle class="tree-light" cx="98" cy="82" r="5" fill="#FFD740"/>
-              <circle class="tree-light" cx="48" cy="116" r="5.5" fill="#40C4FF"/>
-              <circle class="tree-light" cx="82" cy="110" r="5.5" fill="#FF80AB"/>
-              <circle class="tree-light" cx="114" cy="118" r="5.5" fill="#69F0AE"/>
-              <circle class="tree-light" cx="38" cy="148" r="6" fill="#FFD740"/>
-              <circle class="tree-light" cx="72" cy="144" r="6" fill="#FF5252"/>
-              <circle class="tree-light" cx="105" cy="148" r="6" fill="#FF80AB"/>
-              <circle class="tree-light" cx="132" cy="150" r="6" fill="#40C4FF"/>
+              <!-- Nón bảo hiểm đen (che lên trên tóc khi đội) -->
+              <g id="teo-helmet">
+                <path d="M109 48 A19 18 0 0 1 147 48 Z" fill="#1b1b1e"/>
+                <rect x="108" y="46" width="40" height="5" rx="2" fill="#555"/>
+              </g>
             </g>
           </svg>
         </div>
-
-        <!-- Road / Ground -->
-        <div class="absolute bottom-0 inset-x-0 h-[76px] bg-slate-700 border-t-4 border-slate-500 z-10 overflow-hidden">
-          <div id="roadLines" class="w-full h-3 mt-7" style="background-image: linear-gradient(90deg, #fff 50%, transparent 50%); background-size: 80px 100%;"></div>
-        </div>
-
-        <!-- Pothole (Scene 4) -->
-        <div id="pothole" class="hidden absolute bottom-[36px] left-1/2 -translate-x-1/2 w-24 h-7 bg-slate-900 rounded-full border-2 border-slate-600 z-10"></div>
-
-        <!-- Street Lamp -->
-        <div id="streetLamp" class="hidden absolute bottom-[72px] left-[22%] z-10 pointer-events-none">
-          <svg width="46" height="150" viewBox="0 0 46 150">
-            <rect x="20" y="20" width="6" height="130" fill="#2C3E50"/>
-            <path d="M23 20 Q23 6 38 14" stroke="#2C3E50" stroke-width="5" fill="none"/>
-            <circle cx="38" cy="18" r="9" fill="#FFE082"/>
-            <polygon points="30,22 46,22 72,150 4,150" fill="#FFE082" opacity="0.22"/>
-          </svg>
-        </div>
-
-        <!-- Chasing Chickens (Scene 5) -->
-        <div id="chickensGroup" class="hidden absolute bottom-[52px] left-[8%] sm:left-[15%] flex items-end gap-1 z-20">
-          <svg class="chicken-run w-12 h-12" viewBox="0 0 60 60">
-            <ellipse cx="30" cy="36" rx="18" ry="15" fill="#FFF8E1"/>
-            <circle cx="42" cy="24" r="10" fill="#FFF8E1"/>
-            <polygon points="50,22 60,26 50,30" fill="#FF6F00"/>
-            <circle cx="44" cy="22" r="2.2" fill="#000"/>
-            <path d="M38 14 Q42 6 46 14" fill="#E53935"/>
-            <path d="M18 32 Q10 20 22 24" fill="#FFE082"/>
-          </svg>
-          <svg class="chicken-run w-10 h-10 -ml-2" style="animation-delay:0.1s" viewBox="0 0 60 60">
-            <ellipse cx="30" cy="36" rx="18" ry="15" fill="#FFECB3"/>
-            <circle cx="42" cy="24" r="10" fill="#FFECB3"/>
-            <polygon points="50,22 60,26 50,30" fill="#FF6F00"/>
-            <circle cx="44" cy="22" r="2.2" fill="#000"/>
-            <path d="M38 14 Q42 6 46 14" fill="#E53935"/>
-          </svg>
-          <span class="text-xs bg-red-500 text-white font-bold px-2 py-0.5 rounded-full -mt-12 animate-bounce">Cục tác!</span>
-        </div>
-
-        <!-- Flying Homework Papers (Scene 6) -->
-        <div id="papersGroup" class="hidden absolute inset-0 z-30 pointer-events-auto">
-          <div class="paper-float absolute top-[22%] left-[25%] bg-white text-slate-800 px-2.5 py-2 rounded shadow-lg border border-slate-300 text-xs font-extrabold rotate-6" onclick="blowPaper(this)">📄 Toán 10<br><span class="text-[10px] text-red-500">1+1=?</span></div>
-          <div class="paper-float absolute top-[35%] left-[52%] bg-white text-slate-800 px-2.5 py-2 rounded shadow-lg border border-slate-300 text-xs font-extrabold -rotate-12" style="animation-delay:0.3s" onclick="blowPaper(this)">📄 Hóa học<br><span class="text-[10px] text-blue-600">H2O?</span></div>
-          <div class="paper-float absolute top-[18%] left-[65%] bg-white text-slate-800 px-2.5 py-2 rounded shadow-lg border border-slate-300 text-xs font-extrabold rotate-12" style="animation-delay:0.6s" onclick="blowPaper(this)">📄 Ngữ Văn<br><span class="text-[10px] text-emerald-600">Phân tích...</span></div>
-          <div class="paper-float absolute top-[45%] left-[32%] bg-white text-slate-800 px-2.5 py-2 rounded shadow-lg border border-slate-300 text-xs font-extrabold -rotate-6" style="animation-delay:0.9s" onclick="blowPaper(this)">📄 Anh văn<br><span class="text-[10px] text-purple-600">Deadline!</span></div>
-        </div>
-
-        <!-- MAIN HERO: Red Cub 50cc + Trúc + Tèo -->
-        <div id="heroGroup" class="absolute bottom-[42px] left-1/2 -translate-x-1/2 z-20 cursor-pointer transition-all duration-700" onclick="honkBike()">
-          <!-- Speech Bubble -->
-          <div id="speechBubble" class="hidden speech-bubble absolute -top-12 left-1/2 -translate-x-1/2 whitespace-nowrap bg-white text-slate-800 font-extrabold text-xs sm:text-sm px-3.5 py-1.5 rounded-2xl shadow-lg border-2 border-pink-300 z-30">
-            Bíp bíp! 🛵💨
-          </div>
-
-          <div id="bikeMotionWrapper" class="bike-idle relative">
-            <svg width="260" height="175" viewBox="0 0 260 175" overflow="visible">
-              <!-- Headlight Beam (visible at night) -->
-              <polygon id="headlightBeam" class="hidden" points="212,96 360,40 360,152" fill="url(#beamGrad)" opacity="0.55"/>
-              <defs>
-                <linearGradient id="beamGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#FFF59D" stop-opacity="0.9"/>
-                  <stop offset="100%" stop-color="#FFF59D" stop-opacity="0"/>
-                </linearGradient>
-              </defs>
-
-              <!-- Exhaust Smoke Puffs -->
-              <g id="smokeGroup">
-                <circle class="smoke-puff" cx="42" cy="134" r="7" fill="#FFFFFF"/>
-                <circle class="smoke-puff" style="animation-delay:0.35s" cx="38" cy="130" r="9" fill="#E0F7FA"/>
-              </g>
-
-              <!-- Fishing rod for catching star (Scenes 9-12) -->
-              <g id="fishingRod" class="hidden">
-                <line x1="92" y1="70" x2="180" y2="-35" stroke="#8D6E63" stroke-width="4" stroke-linecap="round"/>
-                <line x1="180" y1="-35" x2="182" y2="5" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="3,2"/>
-              </g>
-
-              <!-- Golden Caught Star (Scenes 12-13) -->
-              <g id="caughtStar" class="hidden float-slow">
-                <polygon points="155,15 160,28 174,28 163,36 167,49 155,41 143,49 147,36 136,28 150,28" fill="#FFD166" stroke="#F39C12" stroke-width="2"/>
-              </g>
-
-              <!-- TRÚC (Sitting behind, long black hair, glasses, pink outfit, pink helmet) -->
-              <g id="trucChar" transform="translate(65, 18)">
-                <!-- Long straight black hair -->
-                <path d="M12 24 Q6 50 10 72 L38 72 Q42 50 36 24 Z" fill="#1A1A1A"/>
-                <!-- Pink Jacket Body -->
-                <rect x="12" y="48" width="28" height="36" rx="12" fill="#FF80AB" stroke="#D81B60" stroke-width="2"/>
-                <!-- Round Cute Face -->
-                <circle cx="26" cy="30" r="15" fill="#FFE0C8"/>
-                <!-- Blush -->
-                <circle cx="19" cy="34" r="3" fill="#FF80AB" opacity="0.5"/>
-                <circle cx="33" cy="34" r="3" fill="#FF80AB" opacity="0.5"/>
-                <!-- Glasses -->
-                <circle cx="21" cy="29" r="5" fill="rgba(255,255,255,0.4)" stroke="#2C3E50" stroke-width="1.8"/>
-                <circle cx="31" cy="29" r="5" fill="rgba(255,255,255,0.4)" stroke="#2C3E50" stroke-width="1.8"/>
-                <line x1="26" y1="29" x2="26" y2="29" stroke="#2C3E50" stroke-width="2"/>
-                <!-- Eyes & Happy Smile -->
-                <circle cx="21" cy="29" r="1.5" fill="#000"/>
-                <circle cx="31" cy="29" r="1.5" fill="#000"/>
-                <path d="M22 37 Q26 42 30 37" stroke="#C2185B" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-                <!-- Pink Helmet (nón hồng) -->
-                <path d="M8 26 Q8 8 26 8 Q44 8 44 26 Z" fill="#F06292" stroke="#AD1457" stroke-width="2"/>
-                <rect x="26" y="21" width="19" height="4" rx="2" fill="#AD1457"/>
-                <!-- Arms -->
-                <path id="trucArm" d="M36 56 L54 58" stroke="#FF80AB" stroke-width="8" stroke-linecap="round"/>
-              </g>
-
-              <!-- TÈO (Driving in front, dark jacket, black helmet, smiles or cries cartoon tears) -->
-              <g id="teoChar" transform="translate(128, 16)">
-                <!-- Dark Winter Jacket -->
-                <rect x="12" y="48" width="28" height="38" rx="11" fill="#37474F" stroke="#102027" stroke-width="2"/>
-                <!-- Cute Face -->
-                <circle cx="26" cy="30" r="15" fill="#FFE0C8"/>
-                <!-- Messy hair underneath (visible when helmet flies off) -->
-                <path d="M12 24 Q16 10 26 14 Q36 8 40 24 Z" fill="#212121"/>
-                <!-- Happy Eyes & Big Smile (default) -->
-                <g id="teoFaceHappy">
-                  <path d="M19 28 Q22 24 25 28" stroke="#2C3E50" stroke-width="2" fill="none" stroke-linecap="round"/>
-                  <path d="M28 28 Q31 24 34 28" stroke="#2C3E50" stroke-width="2" fill="none" stroke-linecap="round"/>
-                  <path d="M21 35 Q27 43 33 35" stroke="#D84315" stroke-width="2" fill="#FF8A80" stroke-linecap="round"/>
-                </g>
-                <!-- Crying Face (khóc nhè!) -->
-                <g id="teoFaceCry" class="hidden">
-                  <circle cx="21" cy="28" r="2.2" fill="#2C3E50"/>
-                  <circle cx="32" cy="28" r="2.2" fill="#2C3E50"/>
-                  <!-- Cartoon Tear Streams -->
-                  <rect class="tear-drop" x="19" y="31" width="4" height="12" rx="2" fill="#4FC3F7"/>
-                  <rect class="tear-drop" style="animation-delay:0.25s" x="30" y="31" width="4" height="12" rx="2" fill="#4FC3F7"/>
-                  <path d="M21 40 Q26 34 32 40" stroke="#C62828" stroke-width="2" fill="none" stroke-linecap="round"/>
-                </g>
-                <!-- Black Helmet (nón đen) - clickable in scene 11 -->
-                <g id="teoHelmet" onclick="event.stopPropagation(); putHelmetBack();" class="cursor-pointer">
-                  <path d="M8 26 Q8 8 26 8 Q44 8 44 26 Z" fill="#263238" stroke="#000000" stroke-width="2"/>
-                  <rect x="26" y="21" width="19" height="4" rx="2" fill="#000000"/>
-                  <circle cx="18" cy="17" r="3" fill="#FFFFFF" opacity="0.25"/>
-                </g>
-                <!-- Arms holding handlebar -->
-                <path d="M36 56 L58 64" stroke="#37474F" stroke-width="8" stroke-linecap="round"/>
-              </g>
-
-              <!-- RED HONDA CUB 50cc -->
-              <g id="cubBike">
-                <!-- Back Wheel -->
-                <g class="wheel-spin" id="backWheel">
-                  <circle cx="72" cy="136" r="24" fill="#212121" stroke="#424242" stroke-width="4"/>
-                  <circle cx="72" cy="136" r="14" fill="#E0E0E0"/>
-                  <line x1="72" y1="122" x2="72" y2="150" stroke="#757575" stroke-width="2"/>
-                  <line x1="58" y1="136" x2="86" y2="136" stroke="#757575" stroke-width="2"/>
-                </g>
-                <!-- Front Wheel -->
-                <g class="wheel-spin" id="frontWheel">
-                  <circle cx="196" cy="136" r="24" fill="#212121" stroke="#424242" stroke-width="4"/>
-                  <circle cx="196" cy="136" r="14" fill="#E0E0E0"/>
-                  <line x1="196" y1="122" x2="196" y2="150" stroke="#757575" stroke-width="2"/>
-                  <line x1="182" y1="136" x2="210" y2="136" stroke="#757575" stroke-width="2"/>
-                </g>
-                <!-- Exhaust Pipe -->
-                <rect x="46" y="130" width="76" height="8" rx="4" fill="#BDBDBD" stroke="#616161" stroke-width="1.5"/>
-                <!-- Classic Red Cub Frame -->
-                <path d="M58 118 Q76 86 112 96 L152 108 L184 82 L198 118 L142 132 L82 132 Z" fill="#D32F2F" stroke="#8E0000" stroke-width="2.5"/>
-                <!-- White Classic Leg Shield -->
-                <path d="M164 86 Q156 112 164 134 L182 132 Q178 108 184 84 Z" fill="#FFF8F0" stroke="#BDBDBD" stroke-width="1.5"/>
-                <!-- Seat -->
-                <rect x="74" y="88" width="66" height="14" rx="7" fill="#3E2723" stroke="#1B0000" stroke-width="1.5"/>
-                <!-- Handlebar & Headlight -->
-                <path d="M184 84 L188 74 L204 76" stroke="#424242" stroke-width="5" stroke-linecap="round" fill="none"/>
-                <circle cx="206" cy="86" r="9" fill="#FFF59D" stroke="#D32F2F" stroke-width="3"/>
-              </g>
-            </svg>
-          </div>
-        </div>
-
-        <!-- Secret Gift Box (Scene 14-15) -->
-        <div id="giftBoxContainer" class="hidden absolute bottom-[68px] right-[18%] sm:right-[22%] z-30 flex flex-col items-center">
-          <div class="bg-pink-500 text-white text-xs font-extrabold px-3 py-1 rounded-full mb-2 shadow-lg animate-bounce">
-            Bà nhấn vô đây đi Tèo! 🎁
-          </div>
-          <svg onclick="openGiftBox()" class="gift-pulse w-20 h-20 sm:w-24 sm:h-24" viewBox="0 0 100 100">
-            <rect x="16" y="38" width="68" height="52" rx="6" fill="#E53935" stroke="#B71C1C" stroke-width="3"/>
-            <rect x="12" y="28" width="76" height="16" rx="4" fill="#FF5252" stroke="#B71C1C" stroke-width="3"/>
-            <!-- Pink Ribbon -->
-            <rect x="44" y="28" width="12" height="62" fill="#FF80AB"/>
-            <path d="M50 28 Q30 6 26 24 Q42 30 50 28 Z" fill="#FF80AB" stroke="#C2185B" stroke-width="1.5"/>
-            <path d="M50 28 Q70 6 74 24 Q58 30 50 28 Z" fill="#FF80AB" stroke="#C2185B" stroke-width="1.5"/>
-          </svg>
-        </div>
-
-        <!-- Gift Wish Modal Overlay (Scene 15) -->
-        <div id="giftModal" class="hidden absolute inset-0 bg-black/55 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div class="bg-gradient-to-br from-rose-50 to-pink-100 text-slate-800 rounded-3xl p-5 sm:p-6 max-w-md w-full border-4 border-pink-300 shadow-2xl text-center relative">
-            <button onclick="closeGiftModal()" class="absolute top-3 right-3 bg-pink-200 hover:bg-pink-300 text-pink-800 w-8 h-8 rounded-full font-black text-sm">✕</button>
-            <div class="text-4xl mb-2">🎄💖🛵</div>
-            <h2 class="text-lg sm:text-xl font-black text-pink-600 mb-2">Chúc mừng Giáng sinh nha Tèo ơi!</h2>
-            <p class="text-xs sm:text-sm font-semibold leading-relaxed text-slate-700 mb-4">
-              Cảm ơn bà năm qua lúc nào cũng chở tui đi chơi trên con Cub đỏ huyền thoại, dù lâu lâu có sụp ổ gà, bị gà dí hay bay sạch bài tập 😂.
-              Chúc bà mùa Noel thật ấm áp, luôn cười tươi rói, bớt khóc nhè lại (mà khóc cũng hong sao vì có tui câu sao dỗ bà nè!). Mong năm mới tui với bà vẫn mãi thân thiết, đi thêm thiệt nhiều chuyến đi "bất ổn" mà vui hết nấc nha! 🌟
-            </p>
-            <button onclick="closeGiftModal(); scrollToMailbox();" class="btn-cute bg-pink-500 hover:bg-pink-600 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-2xl">
-              Gửi lời nhắn cho tui đi 💌
-            </button>
-          </div>
-        </div>
-
       </div>
 
-      <!-- Story Caption & Navigation Panel -->
-      <div class="bg-slate-900/90 backdrop-blur-md p-3.5 sm:p-4 border-t border-white/15">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-          <div>
-            <span id="sceneBadge" class="inline-block bg-pink-500/90 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full mb-1">Cảnh 1 / 15</span>
-            <h2 id="sceneTitle" class="text-base sm:text-lg font-black text-amber-200">Màn hình chào</h2>
-          </div>
-          <!-- Scene-specific interactive action button -->
-          <div id="sceneActionArea" class="flex items-center gap-2"></div>
+      <!-- MẶT ĐƯỜNG -->
+      <div class="road" id="road">
+        <div class="road-lines"></div>
+      </div>
+    </div>
+
+    <!-- PHẦN KỂ CHUYỆN & NÚT BẤM -->
+    <div class="story-panel">
+      <div class="scene-title" id="scene-title"></div>
+      <div class="scene-text" id="scene-text"></div>
+      <div class="controls">
+        <div>
+          <button class="btn btn-secondary" onclick="prevScene()">⬅️ Quay lại</button>
         </div>
-
-        <p id="sceneDesc" class="text-xs sm:text-sm text-white/90 font-semibold leading-relaxed mb-4">
-          Hai đứa đứng cạnh chiếc Cub đỏ 50cc. Tèo cười toe toét vẫy tay rủ Trúc đi chơi Noel nè!
-        </p>
-
-        <!-- Controls + Progress Dots -->
-        <div class="flex flex-col gap-3">
-          <div class="flex items-center justify-between gap-2">
-            <button id="btnPrev" onclick="changeScene(-1)" class="btn-cute bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl disabled:opacity-40 disabled:pointer-events-none">
-              ⬅ Quay lại
-            </button>
-
-            <button id="btnNext" onclick="changeScene(1)" class="btn-cute bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white font-extrabold text-xs sm:text-sm px-5 py-2 rounded-xl">
-              Lên xe đi chơi nè Tèo! ➜
-            </button>
-          </div>
-
-          <!-- Clickable 15 Scene Dots -->
-          <div id="sceneDots" class="flex flex-wrap items-center justify-center gap-1.5 pt-1"></div>
+        <button class="btn btn-action" id="action-btn" onclick="triggerAction()"></button>
+        <div>
+          <button class="btn btn-primary" id="next-btn" onclick="nextScene()">Tiếp theo ➡️</button>
         </div>
       </div>
-    </main>
+    </div>
 
-    <!-- Mailbox Section (Hộp thư của Tèo gửi Trúc) -->
-    <section id="mailboxSection" class="w-full bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-4 sm:p-5 shadow-xl">
-      <div class="flex items-center justify-between mb-3">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">💌</span>
-          <div>
-            <h3 class="text-base sm:text-lg font-extrabold text-pink-200">Hộp thư của Tèo gửi Trúc</h3>
-            <p class="text-[11px] text-white/75 font-semibold">Bà ghi gì vô đây là tui lưu lại hết á, không mất đâu nè!</p>
-          </div>
-        </div>
-        <button onclick="clearMessages()" class="text-[11px] text-white/50 hover:text-pink-300 underline font-semibold">Xóa hết note</button>
+    <!-- HỘP THƯ CỦA TÈO GỬI TRÚC -->
+    <div id="guestbook">
+      <h3>💌 Hộp thư của Tèo gửi Trúc</h3>
+      <div class="msg-form">
+        <input type="text" id="msg-input" placeholder="Bà có muốn nhắn gì lại cho tui hong Tèo?..." />
+        <button class="btn btn-primary" onclick="saveMessage()">Gửi cho tui</button>
       </div>
+      <div class="notes-list" id="notes-list"></div>
+    </div>
+  </div>
 
-      <div class="flex flex-col sm:flex-row gap-2 mb-4">
-        <input id="teoMessageInput" type="text" placeholder="Tèo muốn nhắn gì cho Trúc nè..." class="flex-1 bg-white/95 text-slate-800 placeholder-slate-400 rounded-2xl px-4 py-2.5 text-sm font-bold focus:outline-none focus:ring-4 focus:ring-pink-400/50">
-        <button onclick="saveTeoMessage()" class="btn-cute bg-pink-500 hover:bg-pink-400 text-white font-extrabold text-sm px-5 py-2.5 rounded-2xl whitespace-nowrap">
-          Gửi cho tui 💖
-        </button>
-      </div>
-
-      <!-- Sticky Notes Board -->
-      <div id="notesBoard" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 min-h-[60px]">
-        <!-- Populated by JS -->
-      </div>
-    </section>
-
+  <!-- MODAL LỜI CHÚC GIÁNG SINH -->
+  <div id="modal">
+    <div class="modal-card">
+      <h2>🎄 Giáng Sinh An Lành Nha Tèo! 🎅</h2>
+      <p>
+        Cảm ơn bà thời gian qua đã luôn rủ tui đi chơi, chở tui vòng vòng trên chiếc Cub đỏ 50cc bất chấp nắng mưa, ổ gà hay đàn gà dí! 😂<br><br>
+        Chúc bà mùa Giáng sinh này thật ấm áp, bớt khóc nhè lại, học hành suôn sẻ (đừng để bài tập bay nữa nha), luôn giữ được nụ cười tươi rói và lúc nào cũng thật vui vẻ, hạnh phúc!<br><br>
+        Có gì buồn cứ réo tui đi hái sao tiếp nha! ❤️
+      </p>
+      <button class="btn btn-primary" onclick="closeModal()">Cảm ơn bà nha! (Đóng)</button>
+    </div>
   </div>
 
   <script>
-    // Sound helper using Tone.js (safe fallback if blocked)
-    function playTone(freq, duration = "8n", type = "sine") {
-      try {
-        if (Tone.context.state !== 'running') Tone.start();
-        const synth = new Tone.Synth({ oscillator: { type } }).toDestination();
-        synth.triggerAttackRelease(freq, duration);
-      } catch (e) {}
-    }
-
-    // 15 Story Scenes Data
     const scenes = [
       {
-        title: "Màn hình chào",
-        desc: "Hai đứa đứng cạnh chiếc Cub đỏ 50cc trước cổng. Tèo cười toe toét vẫy tay rủ Trúc đi chơi Giáng sinh nè!",
-        sky: "day",
-        nextText: "Lên xe đi chơi nè Tèo! ➜"
+        title: "Cảnh 1: Sẵn sàng lên xe chưa Tèo?",
+        text: "Hai đứa đứng cạnh chiếc Cub đỏ 50cc huyền thoại. Tèo cười toe toét vẫy tay rủ đi chơi Noel. Bấm 'Lên xe đi chơi nè Tèo!' để bắt đầu hành trình!",
+        sky: "day", moving: false, cry: false, xmas: false, bubble: "Lên xe đi chơi bà ơi! 😆", nextLabel: "Lên xe đi chơi nè Tèo! 🚀"
       },
       {
-        title: "Lên đồ & Nổ máy",
-        desc: "Trúc đội nón hồng nhảy tót lên yên sau, Tèo đội nón đen đạp nổ máy. Chiếc Cub rung lắc nhả khói pạch pạch!",
-        sky: "day",
-        nextText: "Xuất phát thôi! ➜"
+        title: "Cảnh 2: Nổ máy lên đường",
+        text: "Trúc đội nón hồng nhảy tót lên yên sau, Tèo đội nón đen đạp nổ máy. Pạch... pạch... khói trắng phả ra, chuyến đi chính thức bắt đầu!",
+        sky: "day", moving: true, cry: false, xmas: false, bubble: "Chạy thôiiii! 💨"
       },
       {
-        title: "Vừa đi vừa cười",
-        desc: "Xe bon bon trên đường, hai bên cây cối trôi qua vèo vèo. Tèo cười khanh khách vì được đi chơi.",
-        sky: "day",
-        action: { text: "📣 Bóp còi xe!", fn: "honkBike()" },
-        nextText: "Chạy tiếp nè ➜"
+        title: "Cảnh 3: Vừa đi vừa cười khanh khách",
+        text: "Xe bon bon trên đường, gió thổi mát rượi. Tèo thích đi chơi lắm nên cười híp cả mắt. (Thử nhấn vào chiếc Cub đỏ để nghe tiếng còi nha!)",
+        sky: "day", moving: true, cry: false, xmas: false, bubble: "Bíp bíp! Tránh đường cho Cub đỏ!"
       },
       {
-        title: "Vấp ổ gà định mệnh",
-        desc: "RẦM! Xe sụp trúng cái ổ gà siêu to, nảy tưng lên trời rồi rớt cái bịch. Tèo giật mình mặt mếu xệch!",
-        sky: "day",
-        nextText: "Chuyện gì tới nữa? ➜"
+        title: "Cảnh 4: Cú vấp ổ gà định mệnh",
+        text: "RẦM!! Đang vui thì xe sụp ngay ổ gà siêu to khổng lồ! Hai đứa nảy tưng lên trời rồi rớt cái bịch xuống yên xe.",
+        sky: "day", moving: true, bump: true, cry: true, xmas: false, bubble: "Áaaaa ổ gà! 😭"
       },
       {
-        title: "Kiếp nạn gà dí",
-        desc: "Từ đâu một đàn gà dữ dằn rượt theo mổ! Tèo sợ quá khóc nhè tuôn nước mắt, Trúc ngồi sau cười ngặt nghẽo.",
-        sky: "day",
-        action: { text: "⚡ Tăng tốc né gà!", fn: "boostSpeed()" },
-        nextText: "Thoát được rồi! ➜"
+        title: "Cảnh 5: Kiếp nạn gà dí",
+        text: "Vừa qua xóm, đàn gà ở đâu lao ra dí theo mổ. Tèo sợ quá khóc nhè tuôn nước mắt, còn Trúc ngồi sau cười ngặt nghẽo!",
+        sky: "day", moving: true, fast: true, cry: true, chickens: true, xmas: false, bubble: "Cứu tui gà díiii! 😭", actionLabel: "⚡ Tăng tốc né gà!"
       },
       {
-        title: "Cơn bão bài tập",
-        desc: "Gió thổi mạnh làm xấp bài tập Toán, Hóa, Văn bay tung tóe đầy trời! Tèo lại mếu máo nhìn theo bài tập.",
-        sky: "sunset",
-        action: { text: "💨 Xua hết bài tập!", fn: "blowAllPapers()" },
-        nextText: "Thôi bỏ qua đi chơi ➜"
+        title: "Cảnh 6: Cơn bão bài tập bay",
+        text: "Gió thổi ngược lại làm hàng tá tờ giấy bài tập (Toán, Hóa, Văn...) trong cặp bay tứ tung! Nhấn vào các tờ giấy trên màn hình để xua nó đi nha!",
+        sky: "sunset", moving: true, cry: true, homework: true, xmas: false, bubble: "Thôi xong bài tập tuiii! 😭"
       },
       {
-        title: "Đèn đường bật sáng",
-        desc: "Bầu trời chuyển dần sang đêm, đèn đường vàng ấm bật sáng và tuyết bắt đầu rơi lất phất trên khu phố Noel.",
-        sky: "night",
-        nextText: "Tấp xe vô lề ➜"
+        title: "Cảnh 7: Hoàng hôn buông xuống, đèn đường bật sáng",
+        text: "Trời chuyển sang chập tối rồi đêm xuống. Đèn pha xe Cub đỏ bật sáng, tuyết bắt đầu rơi lất phất trên con phố Giáng sinh lung linh.",
+        sky: "night", moving: true, cry: false, snow: true, xmas: false, bubble: "Chà, Noel tới rồi nè ✨"
       },
       {
-        title: "Dừng xe ngắm phố",
-        desc: "Tèo tấp chiếc Cub đỏ cạnh ngôi nhà gỗ ấm áp, người tuyết dễ thương và cây thông Noel khổng lồ. Tèo vẫn còn hơi sụt sùi.",
-        sky: "night",
-        nextText: "Để tui dỗ bà nha ➜"
+        title: "Cảnh 8: Dừng xe ngắm phố Noel",
+        text: "Tèo tấp chiếc Cub đỏ vào lề cạnh ngôi nhà gỗ ấm áp có người Tuyết và cây thông Noel khổng lồ. Tèo vẫn còn hơi sụt sùi chuyện hồi nãy.",
+        sky: "night", moving: false, cry: true, snow: true, xmas: true, bubble: "Mệt quá à... 🥹"
       },
       {
-        title: "Trúc câu sao cho Tèo",
-        desc: "Để dỗ Tèo hết khóc nhè, Trúc lấy cái cần câu đứng kiễng chân cố với lên trời hái ngôi sao lấp lánh nhất!",
-        sky: "night",
-        nextText: "Hái thử coi sao ➜"
+        title: "Cảnh 9: Trúc câu sao dỗ Tèo",
+        text: "Để dỗ Tèo hết khóc nhè, Trúc lăng xăng cầm cái vợt cố kiễng chân với lên bầu trời đêm hái ngôi sao lấp lánh nhất tặng bà!",
+        sky: "night", moving: false, cry: false, snow: true, xmas: true, bubble: "Đợi tui hái sao cho bà nha! 🌟"
       },
       {
-        title: "Pha xử lý đi vào lòng đất",
-        desc: "Trúc nhảy vọt lên... hái hụt ngôi sao mà quơ trúng chiếc nón đen của Tèo làm nón bay vèo mất tiêu!",
-        sky: "night",
-        nextText: "Ủa alo?! ➜"
+        title: "Cảnh 10: Pha xử lý đi vào lòng đất",
+        text: "Trúc nhảy vọt lên hái sao... hụt! Đã vậy còn quơ trúng chiếc nón bảo hiểm đen của Tèo làm nón bay vèo lên trời!",
+        sky: "night", moving: false, cry: false, snow: true, xmas: true, noHelmet: true, flyingHelmet: true, bubble: "Ớ... mất tiêu cái nón rùi! 😅"
       },
       {
-        title: "Tèo đứng hình rồi cười bò",
-        desc: "Tèo sờ lên đầu thấy tóc bay rối bù, xong phì cười ha hả vì Trúc hậu đậu quá! Bà nhấn vô cái nón để đội lại cho Tèo nha.",
-        sky: "night",
-        action: { text: "🪖 Đội lại nón cho Tèo", fn: "putHelmetBack()" },
-        nextText: "Hái lại lần nữa! ➜"
+        title: "Cảnh 11: Tèo đứng hình rồi cười bò",
+        text: "Tèo ngơ ngác sờ lên đầu không thấy nón, xong phì cười ha hả vì Trúc hậu đậu quá! Nhấn vào cái nón đang bay để đội lại cho Tèo nha.",
+        sky: "night", moving: false, cry: false, snow: true, xmas: true, noHelmet: true, flyingHelmet: true, bubble: "Bà hậu đậu ghê haha! 😂"
       },
       {
-        title: "Hái sao thành công",
-        desc: "Lần này hai đứa phối hợp nhịp nhàng, cuối cùng cũng kéo xuống được một ngôi sao vàng sáng rực rỡ!",
-        sky: "night",
-        nextText: "Ngồi ngắm tuyết thôi ➜"
+        title: "Cảnh 12: Hái sao thành công!",
+        text: "Hai đứa phối hợp với nhau, cuối cùng cũng hái được ngôi sao sáng nhất! Nhấn vào mấy ngôi sao lấp lánh trên trời để xem sao băng nha.",
+        sky: "night", moving: false, cry: false, snow: true, xmas: true, bubble: "Hái được sao rùi nè! ⭐"
       },
       {
-        title: "Ngắm tuyết rơi bên nhau",
-        desc: "Hai đứa ngồi tựa vào chiếc Cub đỏ, ôm ngôi sao sáng và ngắm tuyết rơi khắp thành phố Giáng sinh lung linh.",
-        sky: "night",
-        nextText: "Ơ có gì dưới cây thông kìa! ➜"
+        title: "Cảnh 13: Ngắm tuyết rơi bên nhau",
+        text: "Hai đứa ngồi tựa vào chiếc Cub đỏ, ngắm tuyết rơi khắp thành phố. Thử nhấn nút '🎄 Đèn cây thông' ở góc trên để thắp sáng rực rỡ hơn nhé!",
+        sky: "night", moving: false, cry: false, snow: true, xmas: true, treeLit: true, bubble: "Đẹp quá chừng luôn ✨"
       },
       {
-        title: "Hộp quà bí mật",
-        desc: "Dưới gốc cây thông Noel xuất hiện một hộp quà đỏ thắt nơ hồng phát sáng. Tèo nhấn vô hộp quà đi bà!",
-        sky: "night",
-        action: { text: "🎁 Mở quà nè!", fn: "openGiftBox()" },
-        nextText: "Xem lời chúc ➜"
+        title: "Cảnh 14: Hộp quà bí mật xuất hiện",
+        text: "Dưới gốc cây thông Noel bỗng xuất hiện một hộp quà bí mật phát sáng! Bà nhấn vào hộp quà đi Tèo ơi!",
+        sky: "night", moving: false, cry: false, snow: true, xmas: true, treeLit: true, gift: true, bubble: "Mở quà đi Tèo! 🎁"
       },
       {
-        title: "Lời chúc & Hộp thư lưu trữ",
-        desc: "Chúc Tèo mùa Giáng sinh an lành và thiệt nhiều niềm vui! Kéo xuống dưới để ghi lời nhắn gửi cho tui lưu lại nha 💌",
-        sky: "night",
-        action: { text: "🎁 Mở lại lời chúc", fn: "openGiftBox()" },
-        nextText: "Chơi lại từ đầu ↻"
+        title: "Cảnh 15: Lời chúc & Hộp thư lưu trữ",
+        text: "Chuyến đi bất ổn nhưng vui hết sẩy! Bà nhớ kéo xuống dưới viết vài dòng vào Hộp thư gửi lại cho tui nha!",
+        sky: "night", moving: false, cry: false, snow: true, xmas: true, treeLit: true, gift: true, bubble: "Merry Christmas Tèo! ❤️"
       }
     ];
 
-    const starWishes = [
-      "Tèo hôm nay dễ thương nhất quả đất! 🌟",
-      "Chúc bà Noel ấm áp, bớt khóc nhè nha! ✨",
-      "Mong con Cub đỏ luôn khỏe mạnh chở hai đứa đi chơi! 🛵",
-      "Điểm Toán Hóa Văn sẽ cao vút như ngôi sao này! 📚",
-      "Cảm ơn bà vì luôn là bạn thân tuyệt vời của tui! 💖"
-    ];
+    let current = 0;
+    let snowOn = false;
 
-    let currentScene = 0;
-    let skyMode = "day"; // day, sunset, night
-    let treeLightsOn = true;
-    let snowLevel = 1; // 0: off, 1: light, 2: heavy
-    let isBoosted = false;
+    const stage = document.getElementById('stage');
+    const road = document.getElementById('road');
+    const actors = document.getElementById('actors');
+    const bubble = document.getElementById('bubble');
+    const smoke = document.getElementById('smoke');
+    const chickens = document.getElementById('chickens');
+    const xmasBg = document.getElementById('xmas-bg');
+    const xmasTree = document.getElementById('xmas-tree');
+    const flyingHelmet = document.getElementById('flying-helmet');
+    const teoHelmet = document.getElementById('teo-helmet');
+    const teoTears = document.getElementById('teo-tears');
+    const teoMouth = document.getElementById('teo-mouth');
+    const giftBox = document.getElementById('gift-box');
+    const actionBtn = document.getElementById('action-btn');
 
-    // Initialize UI
-    function init() {
-      renderDots();
-      createStars();
-      updateSnow();
-      updateTreeLights();
-      renderScene(0);
-      loadTeoMessages();
+    function initStars() {
+      const layer = document.getElementById('stars-layer');
+      layer.innerHTML = '';
+      for (let i = 0; i < 12; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        s.innerText = '⭐';
+        s.style.left = (Math.random() * 90 + 5) + '%';
+        s.style.top = (Math.random() * 45 + 5) + '%';
+        s.onclick = () => spawnShootingStar();
+        layer.appendChild(s);
+      }
     }
 
-    function renderDots() {
-      const container = document.getElementById('sceneDots');
-      container.innerHTML = '';
-      scenes.forEach((_, idx) => {
-        const dot = document.createElement('button');
-        dot.className = `w-2.5 h-2.5 rounded-full transition-all ${idx === currentScene ? 'bg-pink-400 scale-125 ring-2 ring-white' : 'bg-white/30 hover:bg-white/60'}`;
-        dot.title = `Cảnh ${idx + 1}`;
-        dot.onclick = () => renderScene(idx);
-        container.appendChild(dot);
+    function spawnShootingStar() {
+      const s = document.createElement('div');
+      s.className = 'shooting-star';
+      s.innerText = '🌠';
+      s.style.right = '15%';
+      s.style.top = '10%';
+      stage.appendChild(s);
+      const wishes = [
+        "Tèo luôn cười tươi nha! ✨",
+        "Học giỏi, bớt làm bay bài tập! 📚",
+        "Đi chơi hoài không bị gà dí! 🐔",
+        "Giáng sinh siêu ấm áp nè! 🎄"
+      ];
+      showToast(wishes[Math.floor(Math.random() * wishes.length)]);
+      setTimeout(() => s.remove(), 1200);
+    }
+
+    function spawnHomework() {
+      clearHomework();
+      const subjects = ["Toán 📐", "Hóa 🧪", "Văn 📖", "Đề cương ✍️", "Bài tập Tết 📝"];
+      subjects.forEach((subj, i) => {
+        const hw = document.createElement('div');
+        hw.className = 'homework';
+        hw.innerText = subj;
+        hw.style.left = (15 + i * 16) + '%';
+        hw.style.top = (25 + (i % 2) * 20) + '%';
+        hw.onclick = () => {
+          hw.style.transform = 'translate(150px, -150px) rotate(90deg)';
+          hw.style.opacity = '0';
+          showToast("Xua được 1 tờ bài tập rùi! 💨");
+          setTimeout(() => hw.remove(), 400);
+        };
+        stage.appendChild(hw);
       });
     }
 
-    function changeScene(delta) {
-      if (currentScene === scenes.length - 1 && delta > 0) {
-        renderScene(0);
-        return;
-      }
-      const next = Math.max(0, Math.min(scenes.length - 1, currentScene + delta));
-      renderScene(next);
+    function clearHomework() {
+      document.querySelectorAll('.homework').forEach(el => el.remove());
     }
 
-    function renderScene(index) {
-      currentScene = index;
-      const s = scenes[index];
-      isBoosted = false;
+    function renderScene() {
+      const s = scenes[current];
+      document.getElementById('scene-counter').innerText = `Cảnh ${current + 1} / ${scenes.length}`;
+      document.getElementById('scene-title').innerText = s.title;
+      document.getElementById('scene-text').innerText = s.text;
+      document.getElementById('next-btn').innerText = s.nextLabel || (current === scenes.length - 1 ? "Chơi lại từ đầu 🔄" : "Tiếp theo ➡️");
 
-      // Update text
-      document.getElementById('sceneBadge').innerText = `Cảnh ${index + 1} / ${scenes.length}`;
-      document.getElementById('sceneTitle').innerText = s.title;
-      document.getElementById('sceneDesc').innerText = s.desc;
-      document.getElementById('btnPrev').disabled = index === 0;
-      document.getElementById('btnNext').innerText = s.nextText || 'Tiếp theo ➜';
+      // Bầu trời
+      stage.classList.remove('night', 'sunset');
+      if (s.sky === 'night') stage.classList.add('night');
+      if (s.sky === 'sunset') stage.classList.add('sunset');
 
-      // Scene action button
-      const actionArea = document.getElementById('sceneActionArea');
-      actionArea.innerHTML = '';
-      if (s.action) {
-        const btn = document.createElement('button');
-        btn.className = 'btn-cute bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs px-3 py-1.5 rounded-xl';
-        btn.innerText = s.action.text;
-        btn.setAttribute('onclick', s.action.fn);
-        actionArea.appendChild(btn);
+      // Xe chạy & khói
+      road.classList.toggle('moving', !!s.moving);
+      road.classList.toggle('fast', !!s.fast);
+      actors.classList.toggle('bounce', !!s.moving);
+      smoke.classList.toggle('puff', !!s.moving);
+
+      // Vấp ổ gà
+      if (s.bump) {
+        actors.classList.remove('bump');
+        void actors.offsetWidth;
+        actors.classList.add('bump');
       }
 
-      // Apply sky based on scene
-      setSky(s.sky);
+      // Khóc nhè / Cười
+      teoTears.style.display = s.cry ? 'block' : 'none';
+      teoMouth.setAttribute('d', s.cry ? 'M123 68 Q128 62 134 68' : 'M123 63 Q128 68 134 63');
 
-      // Reset dynamic elements
-      const roadLines = document.getElementById('roadLines');
-      const scenery = document.getElementById('scrollingScenery');
-      const bikeWrapper = document.getElementById('bikeMotionWrapper');
-      const backWheel = document.getElementById('backWheel');
-      const frontWheel = document.getElementById('frontWheel');
-      const smokeGroup = document.getElementById('smokeGroup');
-      const pothole = document.getElementById('pothole');
-      const chickens = document.getElementById('chickensGroup');
-      const papers = document.getElementById('papersGroup');
-      const village = document.getElementById('christmasVillage');
-      const lamp = document.getElementById('streetLamp');
-      const rod = document.getElementById('fishingRod');
-      const caughtStar = document.getElementById('caughtStar');
-      const teoHappy = document.getElementById('teoFaceHappy');
-      const teoCry = document.getElementById('teoFaceCry');
-      const teoHelmet = document.getElementById('teoHelmet');
-      const giftBox = document.getElementById('giftBoxContainer');
-      const heroGroup = document.getElementById('heroGroup');
+      // Thoại
+      bubble.innerText = s.bubble || '';
+      bubble.classList.toggle('show', !!s.bubble);
 
-      // Clean classes
-      roadLines.className = 'w-full h-3 mt-7';
-      scenery.className = 'absolute bottom-20 left-0 w-[200%] h-36 flex items-end opacity-90 z-10 pointer-events-none';
-      bikeWrapper.className = 'relative';
-      backWheel.className = '';
-      frontWheel.className = '';
-      smokeGroup.classList.add('hidden');
-      pothole.classList.add('hidden');
-      chickens.classList.add('hidden');
-      papers.classList.add('hidden');
-      village.classList.add('hidden');
-      lamp.classList.add('hidden');
-      rod.classList.add('hidden');
-      caughtStar.classList.add('hidden');
-      teoHappy.classList.remove('hidden');
-      teoCry.classList.add('hidden');
-      teoHelmet.classList.remove('helmet-fly');
-      giftBox.classList.add('hidden');
-      heroGroup.style.left = '50%';
+      // Gà dí
+      chickens.classList.toggle('show', !!s.chickens);
 
-      // Restore papers if needed
-      if (index === 5) {
-        papers.querySelectorAll('.paper-float').forEach(p => {
-          p.style.opacity = '1';
-          p.style.transform = '';
-          p.style.pointerEvents = 'auto';
-        });
-      }
+      // Bài tập bay
+      if (s.homework) spawnHomework();
+      else clearHomework();
 
-      // Scene-specific visual states
-      if (index === 0) {
-        // Start
-      } else if (index === 1) {
-        bikeWrapper.classList.add('bike-idle');
-        smokeGroup.classList.remove('hidden');
-      } else if (index === 2) {
-        roadLines.classList.add('road-moving');
-        scenery.classList.add('bg-moving');
-        bikeWrapper.classList.add('bike-idle');
-        backWheel.classList.add('wheel-spin');
-        frontWheel.classList.add('wheel-spin');
-        smokeGroup.classList.remove('hidden');
-      } else if (index === 3) {
-        roadLines.classList.add('road-moving');
-        scenery.classList.add('bg-moving');
-        bikeWrapper.classList.add('bike-bounce');
-        backWheel.classList.add('wheel-spin');
-        frontWheel.classList.add('wheel-spin');
-        pothole.classList.remove('hidden');
-        teoHappy.classList.add('hidden');
-        teoCry.classList.remove('hidden');
-      } else if (index === 4) {
-        roadLines.classList.add('road-fast');
-        scenery.classList.add('bg-fast');
-        bikeWrapper.classList.add('bike-idle');
-        backWheel.classList.add('wheel-spin-fast');
-        frontWheel.classList.add('wheel-spin-fast');
-        smokeGroup.classList.remove('hidden');
-        chickens.classList.remove('hidden');
-        teoHappy.classList.add('hidden');
-        teoCry.classList.remove('hidden');
-        heroGroup.style.left = '62%';
-      } else if (index === 5) {
-        roadLines.classList.add('road-moving');
-        scenery.classList.add('bg-moving');
-        bikeWrapper.classList.add('bike-idle');
-        backWheel.classList.add('wheel-spin');
-        frontWheel.classList.add('wheel-spin');
-        papers.classList.remove('hidden');
-        teoHappy.classList.add('hidden');
-        teoCry.classList.remove('hidden');
-      } else if (index === 6) {
-        roadLines.classList.add('road-moving');
-        village.classList.remove('hidden');
-        lamp.classList.remove('hidden');
-        bikeWrapper.classList.add('bike-idle');
-        backWheel.classList.add('wheel-spin');
-        frontWheel.classList.add('wheel-spin');
-        snowLevel = Math.max(snowLevel, 1);
-        updateSnow();
-      } else if (index === 7) {
-        village.classList.remove('hidden');
-        lamp.classList.remove('hidden');
-        teoHappy.classList.add('hidden');
-        teoCry.classList.remove('hidden');
-      } else if (index === 8) {
-        village.classList.remove('hidden');
-        lamp.classList.remove('hidden');
-        rod.classList.remove('hidden');
-      } else if (index === 9) {
-        village.classList.remove('hidden');
-        lamp.classList.remove('hidden');
-        rod.classList.remove('hidden');
-        teoHelmet.classList.add('helmet-fly');
-        teoHappy.classList.add('hidden');
-        teoCry.classList.remove('hidden');
-      } else if (index === 10) {
-        village.classList.remove('hidden');
-        lamp.classList.remove('hidden');
-        teoHelmet.classList.add('helmet-fly');
-      } else if (index === 11 || index === 12) {
-        village.classList.remove('hidden');
-        lamp.classList.remove('hidden');
-        caughtStar.classList.remove('hidden');
-      } else if (index === 13 || index === 14) {
-        village.classList.remove('hidden');
-        lamp.classList.remove('hidden');
-        caughtStar.classList.remove('hidden');
-        giftBox.classList.remove('hidden');
-        heroGroup.style.left = '38%';
-      }
+      // Cảnh Noel
+      xmasBg.classList.toggle('show', !!s.xmas);
+      if (s.treeLit) xmasTree.classList.add('lit');
 
-      renderDots();
-    }
+      // Tuyết rơi
+      if (s.snow && !snowOn) toggleSnow(true);
 
-    // Sky Toggle
-    function setSky(mode) {
-      skyMode = mode;
-      const stage = document.getElementById('sceneStage');
-      const sun = document.getElementById('sunSvg');
-      const moon = document.getElementById('moonSvg');
-      const beam = document.getElementById('headlightBeam');
-      const stars = document.getElementById('starsLayer');
-      const icon = document.getElementById('skyIcon');
+      // Nón bảo hiểm bay
+      teoHelmet.style.opacity = s.noHelmet ? '0' : '1';
+      flyingHelmet.style.display = s.flyingHelmet ? 'block' : 'none';
 
-      stage.classList.remove('sky-day', 'sky-sunset', 'sky-night');
-      if (mode === 'day') {
-        stage.classList.add('sky-day');
-        sun.classList.remove('hidden');
-        moon.classList.add('hidden');
-        beam.classList.add('hidden');
-        stars.style.opacity = '0.25';
-        icon.innerText = '☀️';
-      } else if (mode === 'sunset') {
-        stage.classList.add('sky-sunset');
-        sun.classList.remove('hidden');
-        moon.classList.add('hidden');
-        beam.classList.remove('hidden');
-        stars.style.opacity = '0.6';
-        icon.innerText = '🌇';
+      // Hộp quà
+      giftBox.style.display = s.gift ? 'block' : 'none';
+
+      // Nút hành động phụ
+      if (s.actionLabel) {
+        actionBtn.innerText = s.actionLabel;
+        actionBtn.style.display = 'inline-block';
       } else {
-        stage.classList.add('sky-night');
-        sun.classList.add('hidden');
-        moon.classList.remove('hidden');
-        beam.classList.remove('hidden');
-        stars.style.opacity = '1';
-        icon.innerText = '🌙';
+        actionBtn.style.display = 'none';
       }
     }
 
-    document.getElementById('btnToggleSky').onclick = () => {
-      if (skyMode === 'day') setSky('night');
-      else setSky('day');
-      playTone('C5', '16n');
-    };
-
-    // Tree Lights Toggle
-    function updateTreeLights() {
-      const lights = document.querySelectorAll('.tree-light');
-      lights.forEach((l, i) => {
-        if (treeLightsOn) {
-          l.classList.add('tree-light-on');
-          l.style.animationDelay = `${(i % 4) * 0.25}s`;
-          l.style.opacity = '1';
-        } else {
-          l.classList.remove('tree-light-on');
-          l.style.opacity = '0.25';
-        }
-      });
-      document.getElementById('treeText').innerText = treeLightsOn ? 'Đèn thông: Sáng' : 'Thắp sáng cây thông';
+    function nextScene() {
+      current = (current + 1) % scenes.length;
+      renderScene();
     }
-    document.getElementById('btnToggleTree').onclick = () => {
-      treeLightsOn = !treeLightsOn;
-      updateTreeLights();
-      playTone(treeLightsOn ? 'E5' : 'A4', '16n');
-    };
+    function prevScene() {
+      current = (current - 1 + scenes.length) % scenes.length;
+      renderScene();
+    }
 
-    // Snowfall Toggle
-    function updateSnow() {
-      const layer = document.getElementById('snowLayer');
+    function triggerAction() {
+      if (current === 4) {
+        chickens.style.left = '-100px';
+        showToast("Vọt lẹ thoát đàn gà rùi! 💨🐔");
+        setTimeout(() => { chickens.style.left = '15%'; }, 1500);
+      }
+    }
+
+    function honk() {
+      showToast("Bíp bíp! Xe Cub đỏ 50cc xin đường! 🛵");
+    }
+
+    function catchHelmet() {
+      flyingHelmet.style.display = 'none';
+      teoHelmet.style.opacity = '1';
+      showToast("Đã đội lại nón đen cho Tèo an toàn! 🪖");
+    }
+
+    function openGift() {
+      document.getElementById('modal').classList.add('show');
+    }
+    function closeModal() {
+      document.getElementById('modal').classList.remove('show');
+    }
+
+    function toggleSky() {
+      stage.classList.toggle('night');
+    }
+
+    function toggleTreeLight() {
+      xmasBg.classList.add('show');
+      xmasTree.classList.toggle('lit');
+    }
+
+    function toggleSnow(forceOn) {
+      snowOn = typeof forceOn === 'boolean' ? forceOn : !snowOn;
+      const layer = document.getElementById('snow-layer');
       layer.innerHTML = '';
-      const count = snowLevel === 0 ? 0 : (snowLevel === 1 ? 22 : 55);
-      const label = snowLevel === 0 ? 'Tuyết: Tắt' : (snowLevel === 1 ? 'Tuyết: Nhẹ' : 'Tuyết: Dày!');
-      document.getElementById('snowText').innerText = label;
-
-      for (let i = 0; i < count; i++) {
-        const flake = document.createElement('div');
-        flake.className = 'snowflake';
-        flake.innerText = i % 3 === 0 ? '❄' : '•';
-        flake.style.left = Math.random() * 100 + '%';
-        flake.style.fontSize = (Math.random() * 10 + 8) + 'px';
-        flake.style.animationDuration = (Math.random() * 4 + 3.5) + 's';
-        flake.style.animationDelay = (Math.random() * 5) + 's';
-        layer.appendChild(flake);
-      }
-    }
-    document.getElementById('btnToggleSnow').onclick = () => {
-      snowLevel = (snowLevel + 1) % 3;
-      updateSnow();
-      playTone('G5', '16n');
-    };
-
-    // Stars & Shooting Stars
-    function createStars() {
-      const layer = document.getElementById('starsLayer');
-      layer.innerHTML = '';
-      for (let i = 0; i < 24; i++) {
-        const star = document.createElement('div');
-        star.className = 'star-twinkle absolute text-yellow-200 select-none';
-        star.innerText = i % 4 === 0 ? '✦' : '★';
-        star.style.left = (Math.random() * 90 + 5) + '%';
-        star.style.top = (Math.random() * 42 + 4) + '%';
-        star.style.fontSize = (Math.random() * 12 + 10) + 'px';
-        star.style.animationDelay = (Math.random() * 2) + 's';
-        star.onclick = (e) => triggerShootingStar(e.clientX, e.clientY);
-        layer.appendChild(star);
+      if (!snowOn) return;
+      for (let i = 0; i < 30; i++) {
+        const f = document.createElement('div');
+        f.className = 'snow';
+        f.innerText = '❄️';
+        f.style.left = Math.random() * 100 + '%';
+        f.style.animationDuration = (Math.random() * 3 + 3) + 's';
+        f.style.animationDelay = Math.random() * 3 + 's';
+        layer.appendChild(f);
       }
     }
 
-    function triggerShootingStar() {
-      playTone('A5', '16n', 'triangle');
-      const effects = document.getElementById('effectsLayer');
-      const sStar = document.createElement('div');
-      sStar.className = 'shooting-star';
-      sStar.style.top = (Math.random() * 25 + 5) + '%';
-      sStar.style.left = (Math.random() * 50 + 45) + '%';
-      effects.appendChild(sStar);
-      setTimeout(() => sStar.remove(), 950);
-
-      // Show cute wish toast
-      const toast = document.getElementById('starToast');
-      toast.innerText = starWishes[Math.floor(Math.random() * starWishes.length)];
-      toast.classList.remove('hidden');
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.display = 'block';
       clearTimeout(window.toastTimer);
-      window.toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+      window.toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2200);
     }
 
-    // Interactions
-    function honkBike() {
-      playTone('F5', '16n', 'square');
-      setTimeout(() => playTone('F5', '16n', 'square'), 120);
-      const bubble = document.getElementById('speechBubble');
-      bubble.innerText = 'Bíp bíp! Tránh đường cho Cub đỏ nha 🛵';
-      bubble.classList.remove('hidden');
-      setTimeout(() => bubble.classList.add('hidden'), 1800);
-    }
-
-    function boostSpeed() {
-      playTone('D5', '8n', 'sawtooth');
-      const hero = document.getElementById('heroGroup');
-      hero.style.left = '75%';
-      const bubble = document.getElementById('speechBubble');
-      bubble.innerText = 'Vù vù! Gà hong dí kịp đâu!';
-      bubble.classList.remove('hidden');
-      setTimeout(() => {
-        hero.style.left = '62%';
-        bubble.classList.add('hidden');
-      }, 1500);
-    }
-
-    function blowPaper(el) {
-      playTone('C6', '16n');
-      el.style.transform = 'translate(140px, -120px) rotate(180deg) scale(0.2)';
-      el.style.opacity = '0';
-      el.style.pointerEvents = 'none';
-    }
-
-    function blowAllPapers() {
-      document.querySelectorAll('#papersGroup .paper-float').forEach((p, idx) => {
-        setTimeout(() => blowPaper(p), idx * 120);
-      });
-    }
-
-    function putHelmetBack() {
-      playTone('G5', '16n');
-      const helmet = document.getElementById('teoHelmet');
-      helmet.classList.remove('helmet-fly');
-      const bubble = document.getElementById('speechBubble');
-      bubble.innerText = 'Đội lại nón rồi nè! Hehe 🪖';
-      bubble.classList.remove('hidden');
-      setTimeout(() => bubble.classList.add('hidden'), 1800);
-    }
-
-    // Gift Box & Confetti
-    function openGiftBox() {
-      playTone('C5', '8n');
-      setTimeout(() => playTone('E5', '8n'), 100);
-      setTimeout(() => playTone('G5', '4n'), 220);
-      document.getElementById('giftModal').classList.remove('hidden');
-      spawnConfetti();
-    }
-
-    function closeGiftModal() {
-      document.getElementById('giftModal').classList.add('hidden');
-    }
-
-    function spawnConfetti() {
-      const effects = document.getElementById('effectsLayer');
-      const colors = ['#FF5252', '#FFD166', '#FF80AB', '#69F0AE', '#40C4FF', '#FFFFFF'];
-      for (let i = 0; i < 40; i++) {
-        const piece = document.createElement('div');
-        piece.className = 'confetti-piece';
-        piece.style.left = Math.random() * 100 + '%';
-        piece.style.top = '-10px';
-        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
-        piece.style.animationDelay = (Math.random() * 0.6) + 's';
-        effects.appendChild(piece);
-        setTimeout(() => piece.remove(), 3200);
-      }
-    }
-
-    function scrollToMailbox() {
-      document.getElementById('mailboxSection').scrollIntoView({ behavior: 'smooth' });
-      document.getElementById('teoMessageInput').focus();
-    }
-
-    // Mailbox with localStorage
-    const STORAGE_KEY = 'teo_christmas_messages_for_truc';
-
-    function loadTeoMessages() {
-      const board = document.getElementById('notesBoard');
-      let messages = [];
-      try {
-        messages = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-      } catch (e) { messages = []; }
-
-      board.innerHTML = '';
-      if (messages.length === 0) {
-        board.innerHTML = `<div class="col-span-full text-center text-xs text-white/50 italic py-4">Chưa có tin nhắn nào hết, Tèo ghi mở hàng đi bà! 💌</div>`;
+    // LƯU TIN NHẮN CỦA TÈO VÀO LOCALSTORAGE
+    function loadMessages() {
+      const list = document.getElementById('notes-list');
+      const saved = JSON.parse(localStorage.getItem('teo_messages') || '[]');
+      list.innerHTML = '';
+      if (saved.length === 0) {
+        list.innerHTML = '<small style="color:#888;">Chưa có tin nhắn nào. Tèo viết vài dòng mở hàng đi nè!</small>';
         return;
       }
-
-      messages.forEach(item => {
-        const note = document.createElement('div');
-        note.className = 'sticky-note rounded-2xl p-3 text-sm font-bold flex flex-col justify-between';
-        note.innerHTML = `
-          <p class="leading-snug mb-2">“${escapeHtml(item.text)}”</p>
-          <span class="text-[10px] opacity-70 text-right">— Tèo gửi Trúc • ${item.time}</span>
-        `;
-        board.appendChild(note);
+      saved.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'note';
+        div.innerHTML = `<strong>${item.text}</strong><small>🕒 ${item.time}</small>`;
+        list.appendChild(div);
       });
     }
 
-    function saveTeoMessage() {
-      const input = document.getElementById('teoMessageInput');
+    function saveMessage() {
+      const input = document.getElementById('msg-input');
       const text = input.value.trim();
       if (!text) return;
-
-      let messages = [];
-      try {
-        messages = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-      } catch (e) { messages = []; }
-
-      const now = new Date();
-      const time = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + now.toLocaleDateString('vi-VN');
-      messages.unshift({ text, time });
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
-      } catch (e) {}
-
+      const saved = JSON.parse(localStorage.getItem('teo_messages') || '[]');
+      saved.unshift({ text, time: new Date().toLocaleString('vi-VN') });
+      localStorage.setItem('teo_messages', JSON.stringify(saved));
       input.value = '';
-      playTone('E5', '16n');
-      loadTeoMessages();
+      loadMessages();
+      showToast("Đã lưu tin nhắn của Tèo gửi Trúc! 💌");
     }
 
-    function clearMessages() {
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (e) {}
-      loadTeoMessages();
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
-    // Start on load
-    window.addEventListener('DOMContentLoaded', init);
+    initStars();
+    loadMessages();
+    renderScene();
   </script>
 </body>
 </html>
+
